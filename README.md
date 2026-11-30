@@ -24,6 +24,14 @@ Alternatively, filenames can be directly specified:
 python format_lua.py --sort -i localization/fr.lua -o out.lua
 ```
 
+## Diffing
+
+Two versions of a language file can be compared with the command-line:
+```sh
+python diff_lua.py old/en-us.lua localization/en-us.lua
+```
+It reports the keys which were added, removed, or changed between the old and the new file.
+
 ## Post-processing
 
 Data was then:
@@ -35,6 +43,21 @@ Data was then:
 > - this number is the `ManifestID`,
 > - the purpose of the commit is simply to update the text string data.
 
+## Development
+
+The `src` package provides the building blocks used by the scripts:
+- `conversions.py`: convert between the raw Lua text and a Python dictionary, with [`big-slpp`][big-slpp-pypi],
+- `constants.py`: shared constants, such as the keys requiring manual fixes,
+- `fixes.py`: apply manual fixes to the encoded Lua text, e.g. to quote keys which are digits or contain spaces,
+- `disk.py`: load and save text files,
+- `utils.py`: sort nested dictionaries.
+
+The test suite can be run with:
+```sh
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
 ## References
 
 - An [improved translation][github-community-fr] to French was suggested by the community.
@@ -42,6 +65,7 @@ Data was then:
 <!-- Definitions -->
 
 [balatro-website]: <https://www.playbalatro.com/>
+[big-slpp-pypi]: <https://pypi.org/project/big-slpp/>
 [depot-downloader-github]: <https://github.com/SteamRE/DepotDownloader>
 [balatro-depots]: <https://steamdb.info/app/2379780/depots/>
 [balatro-manifests]: <https://steamdb.info/depot/2379781/manifests/>
