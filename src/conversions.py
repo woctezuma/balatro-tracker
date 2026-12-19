@@ -12,4 +12,4 @@ def to_data(text: str) -> dict:
 def to_text(data: dict) -> str:
     s = lua.encode(data)
     s = apply_lua_fixes(s)
-    return f"{LUA_PREFIX} {s}"
+    return f"{LUA_PREFIX}{s}"

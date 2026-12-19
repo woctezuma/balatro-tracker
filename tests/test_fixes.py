@@ -1,19 +1,41 @@
-from src.constants import MANUAL_FIXES
-from src.fixes import apply_lua_fixes, get_lua_fixes
+from src.fixes import apply_lua_fixes
 
 
-def test_get_lua_fixes_covers_manual_fixes() -> None:
-    fixes = get_lua_fixes()
-    for key in MANUAL_FIXES:
-        assert fixes[f"\t{key} = "] == f'\t["{key}"] = '
+def test_apply_lua_fixes_unquotes_identifier_keys() -> None:
+    assert apply_lua_fixes('["a"] = 1') == "a = 1"
 
 
-def test_apply_lua_fixes_quotes_manual_keys() -> None:
-    fixed = apply_lua_fixes("\t$ = 1\n\t1 = 2\n\tFlush = 3\n")
-    assert '\t["$"] = 1' in fixed
-    assert '\t["1"] = 2' in fixed
-    assert '\t["Flush"] = 3' in fixed
+def test_apply_lua_fixes_keeps_quotes_for_non_identifier_keys() -> None:
+    for key in ["1", "Two Pair", "$", "a-b"]:
+        text = f'["{key}"] = 1'
+        assert apply_lua_fixes(text) == text
 
 
-def test_apply_lua_fixes_removes_brackets_and_empty_tables() -> None:
+def test_apply_lua_fixes_keeps_quotes_for_lua_keywords() -> None:
+    text = '["end"] = 1'
+    assert apply_lua_fixes(text) == text
+
+
+def test_apply_lua_fixes_keeps_quotes_for_manual_fixes() -> None:
+    for key in ["Flush", "Pair", "Straight"]:
+        text = f'["{key}"] = 1'
+        assert apply_lua_fixes(text) == text
+
+
+def test_apply_lua_fixes_rewrites_empty_tables() -> None:
     assert apply_lua_fixes('["a"] = {,}') == "a = {}"
+
+
+def test_apply_lua_fixes_preserves_string_values() -> None:
+    text = '["a"] = "x [\\"b\\"] = y"'
+    assert apply_lua_fixes(text) == 'a = "x [\\"b\\"] = y"'
+
+
+def test_apply_lua_fixes_preserves_empty_table_inside_strings() -> None:
+    text = '["a"] = "{,}"'
+    assert apply_lua_fixes(text) == 'a = "{,}"'
+
+
+def test_apply_lua_fixes_preserves_multiline_string_values() -> None:
+    text = '["a"] = "line1\n[\\"b\\"] = 2"'
+    assert apply_lua_fixes(text) == 'a = "line1\n[\\"b\\"] = 2"'
