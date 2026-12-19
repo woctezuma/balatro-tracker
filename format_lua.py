@@ -22,7 +22,7 @@ def main(args: argparse.Namespace) -> None:
     save_text(to_text(new_data), output_fname)
 
 
-if __name__ == "__main__":
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "-s",
@@ -43,7 +43,7 @@ if __name__ == "__main__":
         "-i",
         "--input",
         type=str,
-        default="localization/fr.lua",
+        default="",
         dest="input_fname",
         help="Input filename.",
     )
@@ -55,6 +55,11 @@ if __name__ == "__main__":
         dest="output_fname",
         help="Output filename.",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if not args.language and not args.input_fname:
+        parser.error("one of --language or --input is required")
+    return args
 
-    main(args)
+
+if __name__ == "__main__":
+    main(parse_args())

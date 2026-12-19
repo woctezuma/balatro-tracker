@@ -1,11 +1,11 @@
-from diff_lua import diff_data, flatten
+from pathlib import Path
+
+from diff_lua import diff_data
 from src.conversions import to_data
 from src.disk import load_text
+from src.utils import flatten
 
-
-def test_flatten_nested_dictionaries_and_lists() -> None:
-    data = {"a": {"b": 1}, "c": ["x", "y"]}
-    assert flatten(data) == {"a.b": 1, "c[0]": "x", "c[1]": "y"}
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_diff_data_reports_added_removed_and_changed_keys() -> None:
@@ -19,5 +19,6 @@ def test_diff_data_reports_added_removed_and_changed_keys() -> None:
 
 
 def test_identical_language_files_have_an_empty_diff() -> None:
-    data = flatten(to_data(load_text("localization/en-us.lua")))
+    fname = ROOT / "localization" / "en-us.lua"
+    data = flatten(to_data(load_text(str(fname))))
     assert diff_data(data, data) == {"added": [], "removed": [], "changed": []}
