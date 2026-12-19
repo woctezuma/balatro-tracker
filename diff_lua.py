@@ -2,20 +2,7 @@ import argparse
 
 from src.conversions import to_data
 from src.disk import load_text
-
-
-def flatten(data: dict | list, prefix: str = "") -> dict:
-    flat = {}
-    if isinstance(data, dict):
-        for key, value in data.items():
-            name = f"{prefix}.{key}" if prefix else str(key)
-            flat.update(flatten(value, name))
-    elif isinstance(data, list):
-        for i, value in enumerate(data):
-            flat.update(flatten(value, f"{prefix}[{i}]"))
-    else:
-        flat[prefix] = data
-    return flat
+from src.utils import flatten
 
 
 def diff_data(old: dict, new: dict) -> dict[str, list[str]]:
