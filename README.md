@@ -23,6 +23,7 @@ Alternatively, filenames can be directly specified:
 ```sh
 python format_lua.py --sort -i localization/fr.lua -o out.lua
 ```
+Either `--language` or `--input` is required.
 
 ## Diffing
 
@@ -48,9 +49,9 @@ Data was then:
 The `src` package provides the building blocks used by the scripts:
 - `conversions.py`: convert between the raw Lua text and a Python dictionary, with [`big-slpp`][big-slpp-pypi],
 - `constants.py`: shared constants, such as the keys requiring manual fixes,
-- `fixes.py`: apply manual fixes to the encoded Lua text, e.g. to quote keys which are digits or contain spaces,
+- `fixes.py`: normalize the encoded Lua text, e.g. unquote keys which are valid Lua identifiers and rewrite empty tables, while preserving string values,
 - `disk.py`: load and save text files,
-- `utils.py`: sort nested dictionaries.
+- `utils.py`: sort nested dictionaries and flatten nested structures.
 
 The test suite can be run with:
 ```sh
